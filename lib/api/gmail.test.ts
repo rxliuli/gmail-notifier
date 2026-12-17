@@ -149,6 +149,38 @@ describe('extractContent', () => {
     // Exactly the three image-painted elements, and nothing copy-dependent: a
     // picture-only collage tile is marked the same way a bank board is.
     expect(doc.querySelectorAll('[data-email-bg]')).toHaveLength(3)
+    // The `#111111` backdrop cell behind the small Pinterest <img> tile is a
+    // dark surface (with no background-image of its own), so it gets marked
+    // with data-email-dark while the banner already carrying data-email-bg is
+    // not double-marked.
+    expect(doc.querySelectorAll('[data-email-dark]')).toHaveLength(1)
+  })
+
+  it('marks already-dark cards (e.g. Steam login mails) with data-email-dark while leaving light footers unmarked', () => {
+    const html = `
+      <html><head><title>Gmail - Steam Login</title></head><body>
+        <table class="message">
+          <tr><td><b>Steam Team</b> &lt;noreply@steampowered.com&gt;</td><td align="right"><font size="-1">Thu, Dec 17, 2026 at 12:34 PM</font></td></tr>
+          <tr><td colspan="2"><div style="overflow: hidden;">
+            <div style="background:#ffffff">
+              <table bgcolor="#ffffff">
+                <tr><td bgcolor="#212429" style="padding:80px">
+                  <img src="https://store.fastly.steamstatic.com/logo.png" width="615" height="88" alt="Steam">
+                  <div style="color:#ffffff">Steam 上有新的登录操作</div>
+                  <table bgcolor="#17191c"><tr><td style="color:#dbdbdb">获取手机验证器</td></tr></table>
+                </td></tr>
+                <tr><td style="color:#000001">此通知已发送至您的邮箱</td></tr>
+              </table>
+            </div>
+          </div></td></tr>
+        </table>
+      </body></html>
+    `
+    const mail = extractThreadMail(html)
+    const doc = new DOMParser().parseFromString(mail.messages[0]!.contentHtml, 'text/html')
+    const marked = doc.querySelectorAll('[data-email-dark]')
+    expect(marked).toHaveLength(1)
+    expect(marked[0]!.getAttribute('bgcolor')).toBe('#212429')
   })
 
   it('reply', async () => {

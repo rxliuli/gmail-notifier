@@ -226,6 +226,37 @@ describe('DetailPage', () => {
         // ancestor's filter applies to it).
         expect(getComputedStyle(plain).filter).toBe('none')
         expect(getComputedStyle(markedTable).filter).toContain('invert(1)')
+
+        // An already-dark surface block (data-email-dark) gets the same
+        // cancellation filter, and neutralises nested images, videos, dark
+        // blocks, and background-image blocks so nothing is cancelled twice.
+        const darkCard = document.createElement('div')
+        darkCard.setAttribute('data-email-dark', '')
+        darkCard.style.backgroundColor = '#212429'
+        shadow.appendChild(darkCard)
+
+        const darkCardLogo = document.createElement('img')
+        darkCardLogo.src = 'https://example.com/logo.png'
+        darkCard.appendChild(darkCardLogo)
+
+        const darkCardNestedDark = document.createElement('div')
+        darkCardNestedDark.setAttribute('data-email-dark', '')
+        darkCard.appendChild(darkCardNestedDark)
+
+        const darkCardNestedBg = document.createElement('div')
+        darkCardNestedBg.setAttribute('data-email-bg', '')
+        darkCard.appendChild(darkCardNestedBg)
+
+        const bgNestedDark = document.createElement('div')
+        bgNestedDark.setAttribute('data-email-dark', '')
+        block.appendChild(bgNestedDark)
+
+        expect(getComputedStyle(darkCard).filter).toContain('invert(1)')
+        expect(getComputedStyle(darkCard).filter).toContain('hue-rotate(180deg)')
+        expect(getComputedStyle(darkCardLogo).filter).toBe('none')
+        expect(getComputedStyle(darkCardNestedDark).filter).toBe('none')
+        expect(getComputedStyle(darkCardNestedBg).filter).toBe('none')
+        expect(getComputedStyle(bgNestedDark).filter).toBe('none')
       } finally {
         host.remove()
       }

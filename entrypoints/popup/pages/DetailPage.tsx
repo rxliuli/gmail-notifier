@@ -58,11 +58,13 @@ const BASE_RESET_STYLE = `
 // on a dark background; re-inverting img/video cancels it out so photos and
 // logos aren't rendered as photonegatives.
 //
-// Known limitation of inverting rather than re-theming, unchanged by any of the
-// above: a mail that is *already* dark by design (Steam's login notifications
-// are the usual example) inverts into a light one. Fixing that would mean
-// detecting and honouring the sender's own dark styling instead of forcing our
-// own, which is a different mechanism, not a tweak to these rules.
+// Dark-by-design blocks declared in markup (e.g. Steam's `bgcolor="#212429"`
+// login notifications) are marked `data-email-dark` during extraction (see
+// lib/emailDarkBackground.ts) and rendered as-is below so dark mode doesn't
+// flip them into white cards with vanished white logos. A dark theme supplied
+// solely via `<style>` class rules remains a known limitation (same scope as
+// `data-email-bg`), since extraction runs in the background worker without a
+// browser CSS cascade.
 //
 // Low-contrast text (light gray "secondary info" on white, common for fine
 // print / error details) needs extra help: invert() alone preserves the
@@ -137,21 +139,17 @@ export const DARK_MODE_RULES = `
        The value is the same expression, in the same order, as the img/video
        rule above (see the ordering note there for why brightness() has to
        come first) - only its target differs. */
-    [data-email-bg] {
+    [data-email-bg], [data-email-dark] {
       filter: brightness(${1 / DARK_MODE_BRIGHTNESS}) invert(1) hue-rotate(180deg);
     }
-    /* A marked block is already rendered as-is by the filter above, so
-       anything inside it that the earlier rules would compensate has to be
-       left alone or it gets cancelled a *second* time (a nested photo would
-       come out inverted again). No filter, therefore: the ancestor's
-       cancellation already covers it, background and all. The
-       element-inside-element selector has to beat the [data-email-bg] rule
-       above by specificity, not by order - a marked block nested in another
-       must lose its own filter, not re-apply it. */
-    [data-email-bg] img, [data-email-bg] video {
-      filter: none;
-    }
-    [data-email-bg] [data-email-bg] {
+    /* A marked block (background image or already-dark surface) is already
+       rendered as-is by the filter above, so anything inside it that the
+       earlier rules would compensate has to be left alone or it gets cancelled
+       a *second* time (a nested photo or dark/bg block would come out inverted
+       again). No filter, therefore: the ancestor's cancellation already covers
+       it. Using :is() keeps specificity at (0,2,0), beating both img/video
+       (0,0,1) and [data-email-bg]/[data-email-dark] (0,1,0). */
+    :is([data-email-bg], [data-email-dark]) :is(img, video, [data-email-bg], [data-email-dark]) {
       filter: none;
     }
 `

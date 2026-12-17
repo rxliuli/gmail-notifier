@@ -14,6 +14,7 @@ import {
 import { decodeHTML } from 'entities'
 import { debugLog } from '../debugLog'
 import { liftBackgroundImages } from '../emailBackground'
+import { markDarkBackgrounds } from '../emailDarkBackground'
 
 dayjs.extend(customParseFormat)
 
@@ -230,7 +231,11 @@ interface Message {
 // message-global board marker are gone, so HTML extracted by the version that
 // wrote them no longer matches what the dark-mode stylesheet expects and has
 // to be re-extracted.
-export const CURRENT_EXTRACT_VERSION = 1
+//
+// Version 2: already-dark surface blocks (bgcolor / inline dark background
+// colours, e.g. Steam login notifications) are marked whole (data-email-dark)
+// and rendered as-is so dark mode no longer inverts them into white cards.
+export const CURRENT_EXTRACT_VERSION = 2
 
 export interface ThreadMail {
   subject: string
@@ -360,10 +365,11 @@ export function extractThreadMail(text: string, baseUrl?: string): ThreadMail {
           attachments.push({ fileName, url })
         }
       })
-      // Background images are painted by the element itself, so the only way
-      // the dark-mode filter can reach them is to mark the element and render
-      // it whole - see liftBackgroundImages.
+      // Background images and already-dark surfaces are both rendered as-is in
+      // dark mode via element-level cancellation markers - see
+      // liftBackgroundImages and markDarkBackgrounds.
       liftBackgroundImages(contentDiv)
+      markDarkBackgrounds(contentDiv)
 
       const images = [...querySelectorAll('img[src]', contentDiv)]
       images.forEach((img) => {
