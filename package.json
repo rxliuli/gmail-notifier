@@ -2,7 +2,7 @@
   "name": "gmail-notifier",
   "description": "Gmail Notifier for Browser",
   "private": true,
-  "version": "0.5.12",
+  "version": "0.5.13",
   "type": "module",
   "scripts": {
     "dev": "wxt",
