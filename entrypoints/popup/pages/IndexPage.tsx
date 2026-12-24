@@ -114,7 +114,7 @@ function MailItem({
             <Button
               size="icon"
               variant="ghost"
-              title={'Open in Gmail'}
+              title={'Open in webmail'}
               onClick={() => openMailInWeb(thread.url)}
             >
               <ExternalLinkIcon />
@@ -163,12 +163,20 @@ function Toolbar() {
 
   return (
     <div className="flex items-center px-4 py-2 bg-card shadow-sm border-b border-border gap-2 sticky top-0 z-10">
-      {/* Gmail icon */}
+      {/* App icon */}
       <div className="flex items-center">
-        <img src="/icon/48.png" alt="Gmail Notifier" className="w-6 h-6" />
+        <img
+          src={
+            import.meta.env.BROWSER === 'safari'
+              ? '/icon/safari/48.png'
+              : '/icon/48.png'
+          }
+          alt="Inbox Notifier"
+          className="w-6 h-6"
+        />
       </div>
       <span className="font-medium text-foreground flex-1">
-        {mailQuery.data?.email ? `${mailQuery.data.email} (${mailQuery.data.threads.length})` : 'Gmail Notifier'}
+        {mailQuery.data?.email ? `${mailQuery.data.email} (${mailQuery.data.threads.length})` : 'Inbox Notifier'}
       </span>
       {(mailQuery.data?.threads.length ?? 0) > 0 && (
         <Button
@@ -197,7 +205,7 @@ function Toolbar() {
       <Button
         size="icon"
         variant="ghost"
-        title={'Open in Gmail'}
+        title={'Open in webmail'}
         onClick={async () => openMailInWeb(await getActiveInboxUrl())}
       >
         <ExternalLinkIcon />
@@ -245,12 +253,14 @@ function Toolbar() {
               Join our community
             </a>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a href="https://github.com/rxliuli/gmail-notifier" target="_blank">
-              <FaGithub />
-              GitHub
-            </a>
-          </DropdownMenuItem>
+          {import.meta.env.BROWSER !== 'safari' && (
+            <DropdownMenuItem asChild>
+              <a href="https://github.com/rxliuli/gmail-notifier" target="_blank">
+                <FaGithub />
+                GitHub
+              </a>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -317,7 +327,7 @@ export function IndexPage() {
           <MailList threads={mailQuery.data.threads} onSelectFeed={onSelectFeed} />
         ) : (
           <a href={'https://mail.google.com/mail/u/0/#inbox'} target="_blank">
-            <Button>Please login to Gmail</Button>
+            <Button>Sign in to webmail</Button>
           </a>
         )}
       </div>

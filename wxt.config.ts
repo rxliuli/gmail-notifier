@@ -43,6 +43,7 @@ export default defineConfig({
         email: 'rxliuli@gmail.com',
       },
       action: {
+        default_title: 'Gmail Notifier',
         default_icon: {
           '16': 'icon/16.png',
           '32': 'icon/32.png',
@@ -69,7 +70,17 @@ export default defineConfig({
       manifest.author = 'rxliuli'
     }
     if (env.browser === 'safari') {
-      manifest.name = 'Inbox Notifier for Gmail'
+      manifest.name = 'Inbox Notifier'
+      manifest.action!.default_title = 'Inbox Notifier'
+      manifest.homepage_url = 'https://store.rxliuli.com/support/'
+      manifest.icons = {
+        '16': 'icon/safari/16.png',
+        '32': 'icon/safari/32.png',
+        '48': 'icon/safari/48.png',
+        '96': 'icon/safari/96.png',
+        '128': 'icon/safari/128.png',
+      }
+      manifest.action!.default_icon = manifest.icons
       // Safari caps storage.local at 5MB (in practice it failed at ~330KB), and
       // once over quota every set() is rejected, wedging the extension.
       // unlimitedStorage lifts the cap on Safari 16+.

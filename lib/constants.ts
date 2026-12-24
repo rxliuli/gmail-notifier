@@ -3,7 +3,7 @@ import type { ActionMenu } from './menu'
 export const menus: ActionMenu[] = [
   {
     id: 'open-gmail',
-    title: 'Open Gmail',
+    title: 'Open Inbox',
   },
   {
     id: 'refresh',

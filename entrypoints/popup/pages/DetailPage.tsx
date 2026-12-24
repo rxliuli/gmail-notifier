@@ -387,7 +387,7 @@ function DetailToolbar(props: {
       <a
         className="font-medium text-foreground flex-1 min-w-0 truncate"
         href={getOpenWebLink(thread.url)}
-        title="Open in Gmail"
+        title="Open in webmail"
         onClick={(ev) => {
           ev.preventDefault()
           openMailInWeb(thread.url)
@@ -405,7 +405,7 @@ function DetailToolbar(props: {
           {props.allCollapsed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
         </Button>
       )}
-      <Button size="icon" variant="ghost" title={'Open in Gmail'} onClick={() => openMailInWeb(thread.url)}>
+      <Button size="icon" variant="ghost" title={'Open in webmail'} onClick={() => openMailInWeb(thread.url)}>
         <ExternalLinkIcon />
       </Button>
     </div>

@@ -74,14 +74,14 @@ describe('DetailPage', () => {
 
   it('hides the collapse-all toggle for a single-message thread', async () => {
     const screen = await renderDetail(makeThread(1))
-    await expect.element(screen.getByTitle('Open in Gmail').first()).toBeInTheDocument()
+    await expect.element(screen.getByTitle('Open in webmail').first()).toBeInTheDocument()
     expect(screen.getByTitle('All Collapsed').query()).toBeNull()
     expect(screen.getByTitle('All Expanded').query()).toBeNull()
   })
 
   it('shows the collapse-all toggle for a multi-message thread', async () => {
     const screen = await renderDetail(makeThread(3))
-    await expect.element(screen.getByTitle('Open in Gmail').first()).toBeInTheDocument()
+    await expect.element(screen.getByTitle('Open in webmail').first()).toBeInTheDocument()
     const toggle = screen.getByTitle('All Collapsed').query() ?? screen.getByTitle('All Expanded').query()
     expect(toggle).not.toBeNull()
   })

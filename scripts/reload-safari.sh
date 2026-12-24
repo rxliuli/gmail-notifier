@@ -6,7 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-APP_NAME="Gmail Notifier"
+APP_NAME="Inbox Notifier"
 PROJECT_DIR=".output/${APP_NAME}"
 XCODEPROJ="${PROJECT_DIR}/${APP_NAME}.xcodeproj"
 
